@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriAI - Smart Farming Decision Support</title>
+    <meta name="description" content="AI-powered crop recommendations and agricultural insights">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json,{%22name%22:%22AgriAI%20Smart%20Farming%22,%22short_name%22:%22AgriAI%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23fcfcf9%22,%22theme_color%22:%22%23218085%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='.9em'%20font-size='90'%3E🌾%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+    
+    <!-- iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AgriAI">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="app-logo">🌾</div>
+                    <div class="app-info">
+                        <h1 class="app-name">AgriAI</h1>
+                        <span class="location-display" id="locationDisplay">Detecting location...</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="connectivity-status" id="connectivityStatus">
+                        <span class="status-indicator online" id="statusIndicator"></span>
+                        <span class="status-text" id="statusText">Online</span>
+                    </div>
+                    <button class="language-toggle" id="languageToggle">
+                        <span id="languageText">हिं</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bottom-nav" id="bottomNav">
+            <button class="nav-item active" data-module="dashboard" id="nav-dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label" data-translate="dashboard">Dashboard</span>
+            </button>
+            <button class="nav-item" data-module="soil" id="nav-soil">
+                <span class="nav-icon">🌱</span>
+                <span class="nav-label" data-translate="soilAnalysis">Soil</span>
+            </button>
+            <button class="nav-item" data-module="weather" id="nav-weather">
+                <span class="nav-icon">🌤️</span>
+                <span class="nav-label" data-translate="weather">Weather</span>
+            </button>
+            <button class="nav-item" data-module="crops" id="nav-crops">
+                <span class="nav-icon">🌾</span>
+                <span class="nav-label" data-translate="crops">Crops</span>
+            </button>
+            <button class="nav-item" data-module="market" id="nav-market">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label" data-translate="market">Market</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Module -->
+            <section class="module active" id="dashboard-module">
+                <div class="module-header">
+                    <h2 data-translate="dashboard">Dashboard</h2>
+                    <div class="quick-actions">
+                        <button class="btn btn--sm btn--outline" id="refreshDataBtn" data-translate="refresh">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Current Conditions Overview -->
+                <div class="overview-cards">
+                    <div class="overview-card">
+                        <div class="card-icon">🌡️</div>
+                        <div class="card-content">
+                            <h3 data-translate="temperature">Temperature</h3>
+                            <p class="metric-value" id="currentTemp">31°C</p>
+                            <span class="metric-label" data-translate="current">Current</span>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="card-icon">💧</div>
+                        <div class="card-content">
+                            <h3 data-translate="soilMoisture">Soil Moisture</h3>
+                            <p class="metric-value" id="currentMoisture">22%</p>
+                            <span class="metric-label" data-translate="optimal">Good</span>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="card-icon">📊</div>
+                        <div class="card-content">
+                            <h3 data-translate="soilpH">Soil pH</h3>
+                            <p class="metric-value" id="currentPH">6.8</p>
+                            <span class="metric-label" data-translate="neutral">Neutral</span>
+                        </div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="card-icon">💰</div>
+                        <div class="card-content">
+                            <h3 data-translate="marketTrend">Market</h3>
+                            <p class="metric-value" id="marketTrend">+5.2%</p>
+                            <span class="metric-label" data-translate="rising">Rising</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Recommendations Panel -->
+                <div class="card recommendation-panel">
+                    <div class="card__body">
+                        <h3 data-translate="aiRecommendations">AI Recommendations</h3>
+                        <div class="ai-insight" id="aiInsight">
+                            <div class="insight-item">
+                                <span class="insight-icon">🌾</span>
+                                <div class="insight-content">
+                                    <h4 data-translate="topCrop">Top Recommendation: Rice</h4>
+                                    <p data-translate="cropReason">85% suitability based on current soil and weather conditions</p>
+                                </div>
+                            </div>
+                            <div class="insight-item">
+                                <span class="insight-icon">⚠️</span>
+                                <div class="insight-content">
+                                    <h4 data-translate="alert">Weather Alert</h4>
+                                    <p data-translate="rainAlert">Light rain expected in 2 days - ideal for planting</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn--primary" id="getRecommendationsBtn" data-translate="getFullAnalysis">Get Full Analysis</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Soil Analysis Module -->
+            <section class="module" id="soil-module">
+                <div class="module-header">
+                    <h2 data-translate="soilAnalysis">Soil Analysis</h2>
+                    <div class="analysis-radius">
+                        <label data-translate="radius">Radius:</label>
+                        <select id="soilRadius" class="form-control">
+                            <option value="100">100m</option>
+                            <option value="500" selected>500m</option>
+                            <option value="1000">1km</option>
+                            <option value="2000">2km</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="soil-metrics">
+                    <div class="metric-card">
+                        <h3 data-translate="soilpH">Soil pH</h3>
+                        <div class="metric-display">
+                            <span class="large-metric" id="soilPHValue">6.8</span>
+                            <div class="ph-scale">
+                                <div class="ph-indicator" id="phIndicator"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <h3 data-translate="nutrients">Nutrients (kg/ha)</h3>
+                        <div class="nutrient-bars">
+                            <div class="nutrient-item">
+                                <span>N</span>
+                                <div class="nutrient-bar">
+                                    <div class="nutrient-fill" style="width: 72%"></div>
+                                </div>
+                                <span>180</span>
+                            </div>
+                            <div class="nutrient-item">
+                                <span>P</span>
+                                <div class="nutrient-bar">
+                                    <div class="nutrient-fill" style="width: 50%"></div>
+                                </div>
+                                <span>25</span>
+                            </div>
+                            <div class="nutrient-item">
+                                <span>K</span>
+                                <div class="nutrient-bar">
+                                    <div class="nutrient-fill" style="width: 84%"></div>
+                                </div>
+                                <span>210</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3 data-translate="soilTrends">Historical Trends</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="soilTrendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Weather Module -->
+            <section class="module" id="weather-module">
+                <div class="module-header">
+                    <h2 data-translate="weatherCenter">Weather Center</h2>
+                    <span class="last-updated" data-translate="lastUpdated">Updated 2 mins ago</span>
+                </div>
+
+                <div class="weather-current">
+                    <div class="current-weather-card">
+                        <div class="weather-icon">☀️</div>
+                        <div class="weather-details">
+                            <h3 class="current-temp">31°C</h3>
+                            <p class="weather-condition" data-translate="sunny">Sunny</p>
+                            <div class="weather-stats">
+                                <div class="stat">
+                                    <span data-translate="humidity">Humidity:</span>
+                                    <span>68%</span>
+                                </div>
+                                <div class="stat">
+                                    <span data-translate="windSpeed">Wind:</span>
+                                    <span>12 km/h</span>
+                                </div>
+                                <div class="stat">
+                                    <span data-translate="uvIndex">UV Index:</span>
+                                    <span>7</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weather-forecast">
+                    <h3 data-translate="sevenDayForecast">7-Day Forecast</h3>
+                    <div class="forecast-list" id="forecastList">
+                        <!-- Forecast items will be populated by JS -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3 data-translate="agriculturalAlerts">Agricultural Alerts</h3>
+                        <div class="alert-list">
+                            <div class="alert-item">
+                                <span class="alert-icon">🌧️</span>
+                                <div class="alert-content">
+                                    <h4 data-translate="rainExpected">Rain Expected</h4>
+                                    <p data-translate="rainMessage">Light rain in 2 days - good for crop planting</p>
+                                </div>
+                            </div>
+                            <div class="alert-item">
+                                <span class="alert-icon">🌡️</span>
+                                <div class="alert-content">
+                                    <h4 data-translate="optimalTemp">Optimal Temperature</h4>
+                                    <p data-translate="tempMessage">Current conditions ideal for rice cultivation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Crops Module -->
+            <section class="module" id="crops-module">
+                <div class="module-header">
+                    <h2 data-translate="cropAdvisor">Crop Advisor</h2>
+                    <button class="btn btn--primary" id="analyzeButton" data-translate="analyzeNow">Analyze Now</button>
+                </div>
+
+                <!-- Analysis Progress -->
+                <div class="analysis-progress hidden" id="analysisProgress">
+                    <div class="progress-header">
+                        <h3 data-translate="analyzingData">Analyzing Your Data...</h3>
+                        <div class="ai-badge">AI</div>
+                    </div>
+                    <div class="progress-steps">
+                        <div class="progress-step" id="step1">
+                            <div class="step-icon">🌱</div>
+                            <span data-translate="analyzingSoil">Analyzing soil composition</span>
+                            <div class="step-status">⏳</div>
+                        </div>
+                        <div class="progress-step" id="step2">
+                            <div class="step-icon">🌤️</div>
+                            <span data-translate="fetchingWeather">Fetching weather data</span>
+                            <div class="step-status">⏳</div>
+                        </div>
+                        <div class="progress-step" id="step3">
+                            <div class="step-icon">📊</div>
+                            <span data-translate="analyzingMarket">Analyzing market trends</span>
+                            <div class="step-status">⏳</div>
+                        </div>
+                        <div class="progress-step" id="step4">
+                            <div class="step-icon">🤖</div>
+                            <span data-translate="generatingRecommendations">Generating recommendations</span>
+                            <div class="step-status">⏳</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crop Recommendations -->
+                <div class="crop-recommendations" id="cropRecommendations">
+                    <!-- Recommendations will be populated by JS -->
+                </div>
+            </section>
+
+            <!-- Market Module -->
+            <section class="module" id="market-module">
+                <div class="module-header">
+                    <h2 data-translate="marketIntelligence">Market Intelligence</h2>
+                    <select id="marketTimeframe" class="form-control">
+                        <option value="1M">Last Month</option>
+                        <option value="3M" selected>3 Months</option>
+                        <option value="6M">6 Months</option>
+                    </select>
+                </div>
+
+                <div class="market-prices">
+                    <h3 data-translate="currentPrices">Current Prices (₹/quintal)</h3>
+                    <div class="price-cards" id="priceCards">
+                        <!-- Price cards will be populated by JS -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__body">
+                        <h3 data-translate="pricetrends">Price Trends</h3>
+                        <div class="chart-container" style="position: relative; height: 300px;">
+                            <canvas id="marketTrendsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- IoT Sensors Panel -->
+        <div class="iot-panel" id="iotPanel">
+            <div class="panel-header">
+                <h3 data-translate="iotDevices">IoT Devices</h3>
+                <button class="panel-close" id="closeSensors">×</button>
+            </div>
+            <div class="sensor-list" id="sensorList">
+                <!-- Sensors will be populated by JS -->
+            </div>
+        </div>
+
+        <!-- SMS Service Modal -->
+        <div class="modal hidden" id="smsModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 data-translate="smsService">SMS Service</h3>
+                    <button class="modal-close" id="closeSmsModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <p data-translate="smsDescription">Send crop recommendations via SMS for offline access</p>
+                    <div class="form-group">
+                        <label class="form-label" data-translate="mobileNumber">Mobile Number:</label>
+                        <input type="tel" class="form-control" id="mobileNumber" placeholder="+91 98765 43210">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" data-translate="selectCrop">Select Crop:</label>
+                        <select class="form-control" id="smsSelectCrop">
+                            <option value="">Choose crop...</option>
+                        </select>
+                    </div>
+                    <div class="sms-actions">
+                        <button class="btn btn--primary" id="sendSmsBtn" data-translate="sendSms">Send SMS</button>
+                        <button class="btn btn--outline" id="cancelSmsBtn" data-translate="cancel">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Location Permission Modal -->
+        <div class="modal hidden" id="locationModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 data-translate="enableLocation">Enable Location</h3>
+                </div>
+                <div class="modal-body">
+                    <p data-translate="locationDescription">We need your location to provide accurate soil and weather data.</p>
+                    <div class="location-actions">
+                        <button class="btn btn--primary" id="allowLocationBtn" data-translate="allowLocation">Allow Location</button>
+                        <button class="btn btn--outline" id="manualLocationBtn" data-translate="enterManually">Enter Manually</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Buttons -->
+        <div class="fab-container">
+            <button class="fab" id="iotFab" title="IoT Sensors">📡</button>
+            <button class="fab" id="smsFab" title="SMS Service">📱</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
